@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 7%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 0 74% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 7%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 33%;
+    --accent: 0 74% 96%;
+    --accent-foreground: 0 74% 34%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89%;
+    --input: 0 0% 89%;
+    --ring: 0 74% 42%;
+    --radius: 1.125rem;
+  }
+
+  .dark {
+    --background: 0 0% 3%;
+    --foreground: 34 18% 94%;
+    --card: 225 18% 12%;
+    --card-foreground: 34 18% 94%;
+    --popover: 225 18% 12%;
+    --popover-foreground: 34 18% 94%;
+    --primary: 356 77% 47%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 225 14% 18%;
+    --secondary-foreground: 34 18% 94%;
+    --muted: 225 14% 18%;
+    --muted-foreground: 34 10% 68%;
+    --accent: 42 47% 22%;
+    --accent-foreground: 42 80% 88%;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 225 14% 20%;
+    --input: 225 14% 20%;
+    --ring: 356 77% 52%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    overflow-x: hidden;
+  }
+
+  html {
+    scroll-padding-top: 96px;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.premium-shell {
+  @apply mx-auto w-full max-w-[1220px] px-4 sm:px-6;
+}
+
+.soft-card {
+  @apply rounded-[20px] border border-black/5 bg-white shadow-[0_18px_50px_rgba(17,17,17,0.08)];
+}
+
+.site-header {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (max-width: 1023px) {
+  .site-header {
+    background: transparent;
+  }
+}
+
+.mega-menu-surface,
+.mega-menu-caret {
+  background: rgba(7, 7, 12, 0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+@keyframes hero-kenburns {
+  from {
+    opacity: 0;
+    transform: scale(1.14) translateX(18px);
+  }
+  14% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.045) translateX(-10px);
+  }
+}
+
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-kenburns {
+  animation: hero-kenburns 8s ease-out both;
+}
+
+.hero-copy-in {
+  animation: hero-copy-in 560ms ease-out both;
+}
+
+@keyframes platform-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.platform-marquee {
+  width: max-content;
+  animation: platform-marquee 34s linear infinite;
+}
+
+.platform-marquee:hover {
+  animation-play-state: paused;
+}
+
+body.admin-route header.site-header,
+body.admin-route footer,
+body.admin-route nav.fixed,
+body.admin-route .feedback-widget {
+  display: none;
+}
+
+body.admin-route main {
+  padding-top: 0 !important;
+  padding-bottom: 0;
+}

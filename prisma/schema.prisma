@@ -1,0 +1,494 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  guest
+  user
+  editor
+  admin
+}
+
+enum MediaType {
+  movie
+  series
+  anime
+  documentary
+}
+
+enum ListVisibility {
+  public
+  private
+}
+
+enum WatchStatus {
+  watched
+  watch_later
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          Role      @default(user)
+  bio           String?
+  accounts      Account[]
+  sessions      Session[]
+  ratings       Rating[]
+  reviews       Review[]
+  comments      Comment[]
+  favorites     Favorite[]
+  watchlists    Watchlist[]
+  lists         UserList[]
+  auditLogs     AuditLog[]
+  pageViews     PageView[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Movie {
+  id                     String                 @id @default(cuid())
+  slug                   String                 @unique
+  title                  String
+  originalTitle          String?
+  shortDescription       String
+  longDescription        String
+  posterUrl              String
+  backdropUrl            String
+  imageLicense           String?
+  releaseYear            Int
+  runtimeMinutes         Int?
+  country                String
+  language               String
+  ageRating              String
+  platformInfo           String?
+  ticketUrl              String?
+  userScore              Float                  @default(0)
+  editorScore            Float                  @default(0)
+  externalScore          Float?
+  externalScoreSource    String?
+  hasPostCreditScene     Boolean                @default(false)
+  familyFriendly         Boolean                @default(false)
+  childFriendly          Boolean                @default(false)
+  violenceLevel          Int                    @default(1)
+  horrorLevel            Int                    @default(1)
+  sexualityLevel         Int                    @default(1)
+  profanityLevel         Int                    @default(1)
+  featured               Boolean                @default(false)
+  popularToday           Boolean                @default(false)
+  mediaType              MediaType              @default(movie)
+  genres                 Genre[]                @relation("MovieGenres")
+  platforms              Platform[]             @relation("MoviePlatforms")
+  cast                   MovieCast[]
+  crew                   MovieCrew[]
+  reviews                Review[]
+  ratings                Rating[]
+  favorites              Favorite[]
+  watchlists             Watchlist[]
+  images                 MediaImage[]
+  trailers               Trailer[]
+  comments               Comment[]
+  seoMeta                SeoMeta?
+  endingExplanation      EndingExplanation?
+  trueStoryComparison    TrueStoryComparison?
+  filmingLocations       FilmingLocation[]
+  watchOrderItems        WatchOrderItem[]
+  userListItems          UserListItem[]
+  pageViews              PageView[]
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+}
+
+model Series {
+  id                String       @id @default(cuid())
+  slug              String       @unique
+  title             String
+  originalTitle     String?
+  shortDescription  String
+  longDescription   String
+  posterUrl         String
+  backdropUrl       String
+  imageLicense      String?
+  releaseYear       Int
+  country           String
+  language          String
+  ageRating         String
+  platformInfo      String?
+  userScore         Float        @default(0)
+  editorScore       Float        @default(0)
+  externalScore     Float?
+  externalScoreSource String?
+  featured          Boolean      @default(false)
+  popularToday      Boolean      @default(false)
+  mediaType         MediaType    @default(series)
+  episodes          Episode[]
+  genres            Genre[]      @relation("SeriesGenres")
+  platforms         Platform[]   @relation("SeriesPlatforms")
+  cast              SeriesCast[]
+  reviews           Review[]
+  ratings           Rating[]
+  comments          Comment[]
+  seoMeta           SeoMeta?
+  pageViews         PageView[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+model Episode {
+  id          String   @id @default(cuid())
+  seriesId    String
+  season      Int
+  episode     Int
+  title       String
+  synopsis    String
+  airDate     DateTime?
+  runtime     Int?
+  series      Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+}
+
+model Person {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  name        String
+  biography   String
+  imageUrl    String?
+  birthDate   DateTime?
+  country     String?
+  castMovies  MovieCast[]
+  crewMovies  MovieCrew[]
+  castSeries  SeriesCast[]
+  seoMeta     SeoMeta?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Character {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  biography   String
+  imageUrl    String?
+  movieCasts  MovieCast[]
+  seriesCasts SeriesCast[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Genre {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  movies      Movie[]   @relation("MovieGenres")
+  series      Series[]  @relation("SeriesGenres")
+}
+
+model Platform {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  name        String
+  website     String?
+  movies      Movie[]   @relation("MoviePlatforms")
+  series      Series[]  @relation("SeriesPlatforms")
+}
+
+model MovieCast {
+  id          String     @id @default(cuid())
+  movieId     String
+  personId    String
+  characterId String?
+  order       Int        @default(0)
+  movie       Movie      @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person      Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
+  character   Character? @relation(fields: [characterId], references: [id])
+}
+
+model MovieCrew {
+  id       String @id @default(cuid())
+  movieId  String
+  personId String
+  role     String
+  movie    Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+}
+
+model SeriesCast {
+  id          String     @id @default(cuid())
+  seriesId    String
+  personId    String
+  characterId String?
+  order       Int        @default(0)
+  series      Series     @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  person      Person     @relation(fields: [personId], references: [id], onDelete: Cascade)
+  character   Character? @relation(fields: [characterId], references: [id])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  userId      String?
+  movieId     String?
+  seriesId    String?
+  title       String
+  body        String
+  score       Float
+  spoiler     Boolean  @default(false)
+  approved    Boolean  @default(false)
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  movie       Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series      Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  userId    String
+  movieId   String?
+  seriesId  String?
+  score     Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, movieId])
+  @@unique([userId, seriesId])
+}
+
+model Watchlist {
+  id        String      @id @default(cuid())
+  userId    String
+  movieId   String?
+  status    WatchStatus
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie?      @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  movieId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, movieId])
+}
+
+model UserList {
+  id          String          @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  visibility  ListVisibility  @default(private)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       UserListItem[]
+  createdAt   DateTime        @default(now())
+}
+
+model UserListItem {
+  id         String   @id @default(cuid())
+  userListId String
+  movieId    String
+  note       String?
+  position   Int      @default(0)
+  userList   UserList @relation(fields: [userListId], references: [id], onDelete: Cascade)
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String
+  body        String
+  category    String
+  coverUrl    String?
+  published   Boolean  @default(false)
+  scheduledAt DateTime?
+  seoTitle    String?
+  seoDescription String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model EndingExplanation {
+  id        String   @id @default(cuid())
+  movieId   String   @unique
+  title     String
+  body      String
+  faq       Json
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model TrueStoryComparison {
+  id        String   @id @default(cuid())
+  movieId   String   @unique
+  title     String
+  body      String
+  facts     Json
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model FilmingLocation {
+  id        String   @id @default(cuid())
+  movieId   String
+  name      String
+  country   String
+  notes     String
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
+
+model WatchOrder {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  title       String
+  description String
+  items       WatchOrderItem[]
+  createdAt   DateTime         @default(now())
+}
+
+model WatchOrderItem {
+  id           String     @id @default(cuid())
+  watchOrderId String
+  movieId      String
+  position     Int
+  note         String
+  watchOrder   WatchOrder @relation(fields: [watchOrderId], references: [id], onDelete: Cascade)
+  movie        Movie      @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
+
+model MediaImage {
+  id        String   @id @default(cuid())
+  movieId   String?
+  url       String
+  alt       String
+  license   String
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Trailer {
+  id        String   @id @default(cuid())
+  movieId   String?
+  title     String
+  youtubeUrl String
+  official  Boolean  @default(true)
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String?
+  movieId   String?
+  seriesId  String?
+  parentId  String?
+  type      String   @default("general")
+  title     String?
+  body      String
+  rating    Int?
+  spoiler   Boolean  @default(false)
+  approved  Boolean  @default(false)
+  likes     Int      @default(0)
+  reports   Int      @default(0)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  parent    Comment? @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[] @relation("CommentReplies")
+  createdAt DateTime @default(now())
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  movieId   String?
+  seriesId  String?
+  userId    String?
+  ipHash    String?
+  userAgent String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([path])
+  @@index([createdAt])
+  @@index([movieId])
+  @@index([seriesId])
+}
+
+model SeoMeta {
+  id          String   @id @default(cuid())
+  movieId     String?  @unique
+  seriesId    String?  @unique
+  personId    String?  @unique
+  title       String
+  description String
+  canonical   String?
+  noIndex     Boolean  @default(false)
+  movie       Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series      Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  person      Person?  @relation(fields: [personId], references: [id], onDelete: Cascade)
+}
+
+model SiteSetting {
+  id              String  @id @default(cuid())
+  key             String  @unique
+  value           Json
+  maintenanceMode Boolean @default(false)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}

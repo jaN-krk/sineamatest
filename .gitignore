@@ -1,0 +1,12 @@
+.env
+.env*.local
+.next
+node_modules
+dist
+coverage
+*.log
+public/uploads
+.local-users.json
+.local-activity.json
+.local-admin-content.json
+.next-dev*.log
