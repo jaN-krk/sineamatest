@@ -24,6 +24,37 @@ type WatchProviderResponse = {
 
 const logo = (path?: string) => (path ? `https://image.tmdb.org/t/p/w92${path}` : null);
 
+const staticProviderLogos: Array<ProviderInfo & { aliases: string[] }> = [
+  { id: 8, name: "Netflix", logoUrl: logo("/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg"), aliases: ["Netflix"] },
+  { id: 119, name: "Amazon Prime Video", logoUrl: logo("/pvske1MyAoymrs5bguRfVqYiM9a.jpg"), aliases: ["Prime Video", "Amazon Prime Video"] },
+  { id: 337, name: "Disney Plus", logoUrl: logo("/97yvRBw1GzX7fXprcF80er19ot.jpg"), aliases: ["Disney+", "Disney Plus"] },
+  { id: 1899, name: "HBO Max", logoUrl: logo("/jbe4gVSfRlbPTdESXhEKpornsfu.jpg"), aliases: ["Max", "HBO Max"] },
+  { id: 2, name: "Apple TV Store", logoUrl: logo("/SPnB1qiCkYfirS2it3hZORwGVn.jpg"), aliases: ["Apple TV+", "Apple TV", "Apple TV Store"] },
+  { id: 11, name: "MUBI", logoUrl: logo("/x570VpH2C9EKDf1riP83rYc5dnL.jpg"), aliases: ["MUBI"] },
+  { id: 1826, name: "TOD TV", logoUrl: logo("/gaDNJ1xISHBBq9LQXwwe8PPSRHD.jpg"), aliases: ["TOD", "TOD TV"] },
+  { id: 283, name: "Crunchyroll", logoUrl: logo("/fzN5Jok5Ig1eJ7gyNGoMhnLSCfh.jpg"), aliases: ["Crunchyroll"] },
+  { id: 3, name: "Google Play Movies", logoUrl: logo("/8z7rC8uIDaTM91X0ZfkRf04ydj2.jpg"), aliases: ["Google Play", "Google Play Movies"] },
+  { id: 1904, name: "TV+", logoUrl: logo("/c8ryDZroFQtuyRVPBwXq5PLpTWV.jpg"), aliases: ["TV+"] }
+];
+
+export function staticProviderInfo(name: string): ProviderInfo | null {
+  const normalized = name.toLocaleLowerCase("tr");
+  const match = staticProviderLogos.find((provider) =>
+    provider.aliases.some((alias) => alias.toLocaleLowerCase("tr") === normalized)
+  );
+  if (!match) return null;
+  return { id: match.id, name: match.name, logoUrl: match.logoUrl };
+}
+
+export function providerInfosForNames(names: string[]) {
+  const unique = new Map<string, ProviderInfo>();
+  for (const name of names) {
+    const provider = staticProviderInfo(name);
+    if (provider) unique.set(provider.name, provider);
+  }
+  return [...unique.values()];
+}
+
 function normalizeProviders(response: WatchProviderResponse, country: string) {
   const entry = response.results?.[country];
   const providers = [...(entry?.flatrate ?? []), ...(entry?.rent ?? []), ...(entry?.buy ?? [])];

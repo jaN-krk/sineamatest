@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { MediaItem } from "@/lib/demo-data";
-import type { ProviderInfo } from "@/lib/provider-service";
+import { staticProviderInfo, type ProviderInfo } from "@/lib/provider-service";
 
 type ProviderMedia = MediaItem & { providerLogos?: ProviderInfo[] };
 
@@ -14,12 +14,17 @@ export function PlatformMarquee({ items }: { items: ProviderMedia[] }) {
       providers.set(provider.name, { name: provider.name, logoUrl: provider.logoUrl });
     }
     for (const name of item.platforms ?? []) {
-      if (!providers.has(name)) providers.set(name, { name });
+      if (!providers.has(name)) {
+        const staticProvider = staticProviderInfo(name);
+        providers.set(staticProvider?.name ?? name, staticProvider ?? { name });
+      }
     }
   }
 
   const list = [...providers.values()].filter((provider) => provider.name && provider.name !== "Sinema").slice(0, 14);
-  const visible: Array<{ name: string; logoUrl?: string | null }> = list.length ? list : fallbackPlatforms.map((name) => ({ name }));
+  const visible: Array<{ name: string; logoUrl?: string | null }> = list.length
+    ? list
+    : fallbackPlatforms.map((name) => staticProviderInfo(name) ?? { name });
   const doubled = [...visible, ...visible];
 
   return (

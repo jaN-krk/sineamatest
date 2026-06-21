@@ -12,7 +12,7 @@ import { MovieCard } from "@/components/movie-card";
 import { TrackPageView } from "@/components/track-page-view";
 import type { MediaItem } from "@/lib/demo-data";
 import { relatedMedia } from "@/lib/demo-data";
-import type { ProviderInfo } from "@/lib/provider-service";
+import { staticProviderInfo, type ProviderInfo } from "@/lib/provider-service";
 import { absoluteUrl, formatMinutes } from "@/lib/utils";
 
 type DetailMedia = MediaItem & { providerLogos?: ProviderInfo[] };
@@ -243,12 +243,21 @@ function ScoreBox({ label, value, star = false }: { label: string; value: string
 }
 
 function MetaRow({ label, value, providers }: { label: string; value: string; providers?: ProviderInfo[] }) {
+  const staticProviders = value
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean)
+    .map(staticProviderInfo)
+    .filter((provider): provider is ProviderInfo => Boolean(provider));
+
+  const visibleProviders = providers?.length ? providers : staticProviders;
+
   return (
     <div className="grid gap-2 sm:grid-cols-[120px_1fr]">
       <span className="text-xs font-black text-white/58">{label}</span>
       <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
-        {providers?.length ? (
-          providers.map((provider, index) => (
+        {visibleProviders.length ? (
+          visibleProviders.map((provider, index) => (
             <span key={`${provider.id}-${provider.name}-${index}`} title={provider.name} className="inline-flex items-center gap-2 rounded-[12px] border border-black/10 bg-white px-2 py-1 text-[#111111] shadow-sm dark:border-white/10 dark:bg-white/8 dark:text-white">
               {provider.logoUrl ? (
                 <span className="relative h-6 w-6 overflow-hidden rounded-[7px] bg-[#111111]">

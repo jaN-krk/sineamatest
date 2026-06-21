@@ -1,6 +1,6 @@
 import type { Award, CastProfile, MediaItem } from "@/lib/demo-data";
 import { allMovies, findMedia, series } from "@/lib/demo-data";
-import { providerService, type ProviderInfo } from "@/lib/provider-service";
+import { providerInfosForNames, providerService, type ProviderInfo } from "@/lib/provider-service";
 import { searchTmdb, tmdbFetch } from "@/lib/tmdb";
 import { slugify } from "@/lib/utils";
 
@@ -140,7 +140,7 @@ function peopleNames(cast?: TmdbCast[]) {
 }
 
 function director(crew?: TmdbCrew[]) {
-  return crew?.find((member) => member.job === "Director")?.name ?? "Y?netmen bilgisi";
+  return crew?.find((member) => member.job === "Director")?.name ?? "Yönetmen bilgisi";
 }
 
 function writers(crew?: TmdbCrew[]) {
@@ -158,6 +158,230 @@ export type HydratedMediaItem = MediaItem & {
   tmdbId?: number;
   providerLogos?: ProviderInfo[];
 };
+
+type StaticMediaInput = Omit<HydratedMediaItem, "cast" | "characters" | "imageLicense" | "providerLogos"> & {
+  castProfiles: CastProfile[];
+};
+
+function staticMedia(input: StaticMediaInput): HydratedMediaItem {
+  return {
+    ...input,
+    cast: input.castProfiles.map((member) => member.name),
+    characters: input.castProfiles.map((member) => member.character),
+    providerLogos: providerInfosForNames(input.platforms),
+    imageLicense: "Görseller TMDb image CDN üzerinden gösterilir."
+  };
+}
+
+function withProviderLogos(item: MediaItem): HydratedMediaItem {
+  return {
+    ...item,
+    providerLogos: providerInfosForNames(item.platforms)
+  };
+}
+
+function uniqueMedia<T extends MediaItem>(items: T[]) {
+  return items.filter((item, index, list) => list.findIndex((candidate) => candidate.slug === item.slug) === index);
+}
+
+const staticSpotlightMovies: HydratedMediaItem[] = [
+  staticMedia({
+    tmdbId: 969681,
+    slug: "spider-man-brand-new-day",
+    title: "Örümcek-Adam: Yepyeni Bir Gün",
+    originalTitle: "Spider-Man: Brand New Day",
+    type: "movie",
+    poster: poster("/v8bjfMGUphPUQ2WLc718sHOueGs.jpg"),
+    backdrop: backdrop("/vjMvFSmGUxEtqVdaZgvFee9XkZl.jpg"),
+    year: 2026,
+    runtime: 140,
+    country: "ABD",
+    language: "EN",
+    genres: ["Bilim Kurgu", "Aksiyon", "Macera"],
+    platforms: ["Sinema"],
+    rating: 0,
+    editorRating: 8.4,
+    ageRating: "13+",
+    summary: "Yeni Spider-Man filmi 2026 yazının en çok beklenen sinema başlıklarından biri.",
+    longDescription:
+      "Peter Parker'ın yeni dönemini başlatacak film için vizyon tarihi, oyuncu haberleri, fragman ve bilet bağlantıları bu sayfada toplanır.",
+    director: "Destin Daniel Cretton",
+    writers: ["Erik Sommers", "Chris McKenna", "Justin Kuritzkes"],
+    castProfiles: [
+      { name: "Tom Holland", character: "Peter Parker / Spider-Man", image: profile("/xKBAaPIa1c7tzZD3Y0MhBLv4hPE.jpg") },
+      { name: "Zendaya", character: "MJ", image: profile("/yCpzzMJ9gS7Rp7xgrVOsntW1m7D.jpg") },
+      { name: "Sadie Sink", character: "Oyuncu", image: profile("/fV0KHJcK3fYX2acMorDUf1Uv9mY.jpg") },
+      { name: "Jacob Batalon", character: "Ned Leeds", image: profile("/53YhaL4xw4Sb1ssoHkeSSBaO29c.jpg") },
+      { name: "Jon Bernthal", character: "Frank Castle / Punisher", image: profile("/o0t6EVkJOrFAjESDilZUlf46IbQ.jpg") }
+    ],
+    awards: [],
+    trailerUrl: "https://www.youtube.com/watch?v=yJSu8PqU9gM",
+    ticketUrl: "https://www.paribucineverse.com/vizyondakiler",
+    familyFriendly: false,
+    childFriendly: false,
+    hasPostCreditScene: false,
+    contentLevels: { violence: 3, horror: 1, sexuality: 1, profanity: 2 }
+  })
+];
+
+const staticSpotlightShows: HydratedMediaItem[] = [
+  staticMedia({
+    tmdbId: 94997,
+    slug: "house-of-the-dragon",
+    title: "House of the Dragon",
+    originalTitle: "House of the Dragon",
+    type: "series",
+    poster: poster("/6YM292PX2gSIBk16hufmlGT3iQW.jpg"),
+    backdrop: backdrop("/577eXC8wFQT0eUrJcgznSiFPRmk.jpg"),
+    year: 2022,
+    runtime: 60,
+    country: "ABD",
+    language: "EN",
+    genres: ["Bilim Kurgu & Fantazi", "Dram", "Aksiyon & Macera"],
+    platforms: ["HBO Max"],
+    rating: 8.3,
+    editorRating: 8.8,
+    ageRating: "18+",
+    summary: "Targaryen Hanesi'nin güç savaşını ve yeni sezon gündemini tek yerde takip et.",
+    longDescription: "Game of Thrones evreninin 200 yıl öncesinde geçen dizi; sezon haberleri, karakter ilişkileri, oyuncular ve platform bilgileriyle öne çıkar.",
+    director: "Ryan Condal, George R. R. Martin",
+    writers: ["Ryan Condal", "George R. R. Martin"],
+    castProfiles: [
+      { name: "Matt Smith", character: "Prince Daemon Targaryen", image: profile("/wxMdHj4UA6LgIU5MiA7CKySZeVU.jpg") },
+      { name: "Emma D'Arcy", character: "Princess Rhaenyra Targaryen", image: profile("/9Zlmb7VmtVCxkLq5yqFFRRxCaED.jpg") },
+      { name: "Olivia Cooke", character: "Queen Alicent Hightower", image: profile("/eIpUKrBoddAM0PoNv8n2Mq99VO1.jpg") },
+      { name: "Steve Toussaint", character: "Lord Corlys Velaryon", image: profile("/sNjMpDYLVu6l79iP0olrYDaNlrD.jpg") }
+    ],
+    awards: [{ name: "Emmy Awards", result: "Adaylıklar", year: 2023 }],
+    trailerUrl: "https://www.youtube.com/watch?v=arsTevK_dCY",
+    familyFriendly: false,
+    childFriendly: false,
+    hasPostCreditScene: false,
+    contentLevels: { violence: 5, horror: 2, sexuality: 2, profanity: 3 }
+  }),
+  staticMedia({
+    tmdbId: 100088,
+    slug: "the-last-of-us",
+    title: "The Last of Us",
+    originalTitle: "The Last of Us",
+    type: "series",
+    poster: poster("/cdbDsn2hqLL7x804GixzPP8AiBE.jpg"),
+    backdrop: backdrop("/acevLdSl5I2MK5RYAm7gwAndt1w.jpg"),
+    year: 2023,
+    runtime: 55,
+    country: "ABD",
+    language: "EN",
+    genres: ["Dram", "Gerilim"],
+    platforms: ["HBO Max"],
+    rating: 8.4,
+    editorRating: 8.9,
+    ageRating: "18+",
+    summary: "Joel ve Ellie'nin salgın sonrası yolculuğu; yeni sezon gündemiyle tekrar öne çıkıyor.",
+    longDescription: "The Last of Us, oyuncuları, bölüm analizleri ve platform bilgisiyle güncel dizi aramalarının merkezindedir.",
+    director: "Craig Mazin, Neil Druckmann",
+    writers: ["Craig Mazin", "Neil Druckmann"],
+    castProfiles: [
+      { name: "Bella Ramsey", character: "Ellie Williams", image: profile("/vDbgxc7RYawpB1wK7JDEj62j06H.jpg") },
+      { name: "Gabriel Luna", character: "Tommy Miller", image: profile("/bIPORtYxTJPEUJIThbZrpqf4A11.jpg") },
+      { name: "Isabela Merced", character: "Dina", image: profile("/4SolFI9dwyPm6BXcb3PDcOYzSEl.jpg") }
+    ],
+    awards: [{ name: "Emmy Awards", result: "8 ödül", year: 2024 }],
+    trailerUrl: "https://www.youtube.com/watch?v=HntYTZyHrV0",
+    familyFriendly: false,
+    childFriendly: false,
+    hasPostCreditScene: false,
+    contentLevels: { violence: 5, horror: 4, sexuality: 1, profanity: 3 }
+  }),
+  staticMedia({
+    tmdbId: 66732,
+    slug: "stranger-things",
+    title: "Stranger Things",
+    originalTitle: "Stranger Things",
+    type: "series",
+    poster: poster("/hjVNQA2a12OxkpDEOQTBMbKVZ1K.jpg"),
+    backdrop: backdrop("/56v2KjBlU4XaOv9rVYEQypROD7P.jpg"),
+    year: 2016,
+    runtime: 50,
+    country: "ABD",
+    language: "EN",
+    genres: ["Aksiyon & Macera", "Gizem", "Bilim Kurgu & Fantazi"],
+    platforms: ["Netflix"],
+    rating: 8.6,
+    editorRating: 8.9,
+    ageRating: "16+",
+    summary: "Hawkins'in gizemi ve yeni sezon beklentisiyle popülerliğini koruyan fenomen dizi.",
+    longDescription: "Stranger Things; karakterler, sezon rehberleri, oyuncular ve platform bilgileriyle güçlü bir keşif sayfasıdır.",
+    director: "The Duffer Brothers",
+    writers: ["The Duffer Brothers"],
+    castProfiles: [
+      { name: "Winona Ryder", character: "Joyce Byers", image: profile("/8RVrlgtua8b53wmK7oZAAkm0N5O.jpg") },
+      { name: "David Harbour", character: "Jim Hopper", image: profile("/qMFtMWlYVtFVyBoBhX5IoA5sN5a.jpg") },
+      { name: "Millie Bobby Brown", character: "Eleven / Jane Hopper", image: profile("/kHO7hdNEVuTnQ0OjjrxP1RcAa0e.jpg") }
+    ],
+    awards: [{ name: "Emmy Awards", result: "Çoklu teknik dal ödülleri", year: 2017 }],
+    trailerUrl: "https://www.youtube.com/watch?v=WZ0NsJNMREU",
+    familyFriendly: false,
+    childFriendly: false,
+    hasPostCreditScene: false,
+    contentLevels: { violence: 3, horror: 4, sexuality: 1, profanity: 2 }
+  }),
+  staticMedia({
+    tmdbId: 119051,
+    slug: "wednesday",
+    title: "Wednesday",
+    originalTitle: "Wednesday",
+    type: "series",
+    poster: poster("/36xXlhEpQqVVPuiZhfoQuaY4OlA.jpg"),
+    backdrop: backdrop("/iHSwvRVsRyxpX7FE7GbviaDvgGZ.jpg"),
+    year: 2022,
+    runtime: 47,
+    country: "ABD",
+    language: "EN",
+    genres: ["Bilim Kurgu & Fantazi", "Gizem", "Komedi"],
+    platforms: ["Netflix"],
+    rating: 8.3,
+    editorRating: 8.6,
+    ageRating: "13+",
+    summary: "Wednesday Addams'ın Nevermore Akademisi'ndeki karanlık ve eğlenceli gizemi.",
+    longDescription: "Wednesday oyuncuları, karakter bağlantıları, sezon gündemi ve platform bilgisiyle popüler dizi keşfinde yer alır.",
+    director: "Alfred Gough, Miles Millar",
+    writers: ["Alfred Gough", "Miles Millar"],
+    castProfiles: [
+      { name: "Jenna Ortega", character: "Wednesday Addams", image: profile("/dQb6COORkv8liT5FMtXdHuvjUsb.jpg") },
+      { name: "Emma Myers", character: "Enid Sinclair", image: profile("/v1Y8RP39135ZOary9M4MbkrCAdn.jpg") },
+      { name: "Hunter Doohan", character: "Tyler Galpin", image: profile("/ihno5ut6ha8TaubQFgl5Ozco2K1.jpg") }
+    ],
+    awards: [{ name: "Emmy Awards", result: "Adaylıklar", year: 2023 }],
+    trailerUrl: "https://www.youtube.com/watch?v=Di310WS8zLk",
+    familyFriendly: true,
+    childFriendly: false,
+    hasPostCreditScene: false,
+    contentLevels: { violence: 2, horror: 3, sexuality: 1, profanity: 1 }
+  })
+];
+
+function fallbackHomeContent() {
+  const moviePool = uniqueMedia([...staticSpotlightMovies, ...allMovies.map(withProviderLogos)]);
+  const seriesPool = uniqueMedia([...staticSpotlightShows, ...series.map(withProviderLogos)]);
+  const all = [...moviePool, ...seriesPool];
+
+  return {
+    hero: staticSpotlightMovies[0],
+    heroSlides: uniqueMedia([...staticSpotlightMovies, ...staticSpotlightShows, ...moviePool.slice(1, 4)]).slice(0, 8),
+    nowPlaying: uniqueMedia([...staticSpotlightMovies, ...moviePool]).slice(0, 8),
+    popular: uniqueMedia([...staticSpotlightMovies, ...moviePool.slice(1)]).slice(0, 10),
+    editorPicks: moviePool.slice(1, 7),
+    upcoming: uniqueMedia([...staticSpotlightMovies, ...moviePool.slice(8)]).slice(0, 8),
+    upcomingSeries: seriesPool.slice(0, 6),
+    series: seriesPool.slice(0, 10),
+    trending: uniqueMedia([...staticSpotlightShows, ...staticSpotlightMovies, ...moviePool.slice(1, 5)]).slice(0, 12),
+    all
+  };
+}
+
+function findStaticMedia(slug: string) {
+  return [...staticSpotlightMovies, ...staticSpotlightShows].find((item) => item.slug === slug);
+}
 
 function fallbackText(title: string, overview?: string) {
   return overview?.trim() || `${title} için konu, oyuncular, fragman ve platform bilgileri TMDb verisiyle gösterilir.`;
@@ -413,6 +637,8 @@ async function movieFromTmdb(id: number): Promise<HydratedMediaItem> {
   const year = Number((detail.release_date ?? "0").slice(0, 4)) || 0;
   const title = detail.title;
   const cast = peopleNames(detail.credits?.cast);
+  const isFutureCinema = year >= new Date().getFullYear();
+  const providerNames = platforms(providers);
 
   return {
     tmdbId: id,
@@ -424,11 +650,11 @@ async function movieFromTmdb(id: number): Promise<HydratedMediaItem> {
     backdrop: backdrop(detail.backdrop_path),
     year,
     runtime: detail.runtime ?? 0,
-    country: detail.origin_country?.join(", ") || "?lke bilgisi yok",
+    country: detail.origin_country?.join(", ") || "Ülke bilgisi yok",
     language: detail.original_language?.toUpperCase() || "Dil bilgisi yok",
     genres: detail.genres?.map((genre) => genre.name) ?? [],
-    platforms: platforms(providers),
-    providerLogos: providers,
+    platforms: providerNames.length ? providerNames : isFutureCinema ? ["Sinema"] : [],
+    providerLogos: providers.length ? providers : providerInfosForNames(providerNames),
     rating: Number((detail.vote_average ?? 0).toFixed(1)),
     editorRating: Number(Math.min(9.6, (detail.vote_average ?? 7) + 0.4).toFixed(1)),
     ageRating: "13+",
@@ -441,11 +667,12 @@ async function movieFromTmdb(id: number): Promise<HydratedMediaItem> {
     castProfiles: castProfiles(detail.credits?.cast),
     awards: awardMap[id] ?? [],
     trailerUrl: trailerUrl(detail.videos),
+    ticketUrl: isFutureCinema ? "https://www.paribucineverse.com/vizyondakiler" : undefined,
     familyFriendly: detail.genres?.some((genre) => ["Aile", "Animasyon"].includes(genre.name)) ?? false,
     childFriendly: detail.genres?.some((genre) => genre.name === "Animasyon") ?? false,
     hasPostCreditScene: false,
     contentLevels: { violence: 2, horror: 1, sexuality: 1, profanity: 1 },
-    imageLicense: "G?rsel ve i?erik bilgisi do?rulanm?? katalog kayna??ndan e?lendi."
+    imageLicense: "Görsel ve içerik bilgisi doğrulanmış katalog kaynağından eşlendi."
   };
 }
 
@@ -468,7 +695,7 @@ async function tvFromTmdb(id: number): Promise<HydratedMediaItem> {
     backdrop: backdrop(detail.backdrop_path),
     year,
     runtime: detail.episode_run_time?.[0] ?? 45,
-    country: detail.origin_country?.join(", ") || "?lke bilgisi yok",
+    country: detail.origin_country?.join(", ") || "Ülke bilgisi yok",
     language: detail.original_language?.toUpperCase() || "Dil bilgisi yok",
     genres: detail.genres?.map((genre) => genre.name) ?? [],
     platforms: platforms(providers),
@@ -489,24 +716,13 @@ async function tvFromTmdb(id: number): Promise<HydratedMediaItem> {
     childFriendly: false,
     hasPostCreditScene: false,
     contentLevels: { violence: 2, horror: 2, sexuality: 1, profanity: 1 },
-    imageLicense: "G?rsel ve i?erik bilgisi do?rulanm?? katalog kayna??ndan e?lendi."
+    imageLicense: "Görsel ve içerik bilgisi doğrulanmış katalog kaynağından eşlendi."
   };
 }
 
 export async function getHomeContent() {
   if (!process.env.TMDB_API_KEY && !process.env.TMDB_API_READ_ACCESS_TOKEN) {
-    return {
-      hero: findMedia("dune-part-two") ?? allMovies[0],
-      heroSlides: [findMedia("dune-part-two") ?? allMovies[0], ...series.slice(0, 3), ...allMovies.slice(1, 4)],
-      nowPlaying: allMovies.slice(0, 6),
-      popular: allMovies.slice(0, 6),
-      editorPicks: allMovies.slice(6, 9),
-      upcoming: allMovies.slice(9, 15),
-      upcomingSeries: series.slice(0, 4),
-      series: series.slice(0, 4),
-      trending: [...allMovies.slice(0, 4), ...series.slice(0, 4)],
-      all: [...allMovies, ...series]
-    };
+    return fallbackHomeContent();
   }
 
   try {
@@ -607,23 +823,12 @@ export async function getHomeContent() {
       all: [...movies, ...shows]
     };
   } catch {
-    return {
-      hero: findMedia("dune-part-two") ?? allMovies[0],
-      heroSlides: [findMedia("dune-part-two") ?? allMovies[0], ...series.slice(0, 3), ...allMovies.slice(1, 4)],
-      nowPlaying: allMovies.slice(0, 6),
-      popular: allMovies.slice(0, 6),
-      editorPicks: allMovies.slice(6, 9),
-      upcoming: allMovies.slice(9, 15),
-      upcomingSeries: series.slice(0, 4),
-      series: series.slice(0, 4),
-      trending: [...allMovies.slice(0, 4), ...series.slice(0, 4)],
-      all: [...allMovies, ...series]
-    };
+    return fallbackHomeContent();
   }
 }
 
 export async function getMovieBySlugOrFallback(slug: string) {
-  const fallback = findMedia(slug);
+  const fallback = findStaticMedia(slug) ?? findMedia(slug);
   if (!process.env.TMDB_API_KEY && !process.env.TMDB_API_READ_ACCESS_TOKEN) return fallback;
 
   if (slug.startsWith("sinema-")) {
@@ -643,7 +848,7 @@ export async function getMovieBySlugOrFallback(slug: string) {
 }
 
 export async function getTvBySlugOrFallback(slug: string) {
-  const fallback = findMedia(slug);
+  const fallback = findStaticMedia(slug) ?? findMedia(slug);
   if (!process.env.TMDB_API_KEY && !process.env.TMDB_API_READ_ACCESS_TOKEN) return fallback;
 
   const id = idFromSlug(slug) ?? knownTvSlugs[slug];
